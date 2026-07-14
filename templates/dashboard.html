@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard — Team Task Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <h1>Team Task Tracker</h1>
+        <div class="user-info">
+            <span>{{ session['username'] }} ({{ session['role'] }})</span>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </header>
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <section class="stats">
+            <div class="stat-card">
+                <span class="stat-number">{{ stats.total }}</span>
+                <span class="stat-label">Total Tasks</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ stats.pending }}</span>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number">{{ stats.completed }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+        </section>
+        <section class="assign-task">
+            <h2>Assign a New Task</h2>
+            <form method="POST" action="{{ url_for('add_task') }}" class="task-form">
+                <input type="text" name="title" placeholder="Task description" required>
+                <select name="employee_id" required>
+                    <option value="" disabled selected>Assign to...</option>
+                    {% for emp in employees %}
+                        <option value="{{ emp.id }}">{{ emp.name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Add Task</button>
+            </form>
+        </section>
+        <section class="task-list">
+            <h2>All Tasks</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Task</th>
+                        <th>Assigned To</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>{{ task.id }}</td>
+                        <td>{{ task.title }}</td>
+                        <td>{{ task.employee_name }}</td>
+                        <td><span class="badge badge-{{ task.status|lower }}">{{ task.status }}</span></td>
+                        <td>
+                            {% if task.status == 'Pending' %}
+                            <form method="POST" action="{{ url_for('complete_task', task_id=task.id) }}">
+                                <button type="submit" class="btn-small">Mark Done</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>
